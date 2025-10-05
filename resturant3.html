@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BurgerHub</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #fafafa;
+      color: #333;
+    }
+
+    /* Header */
+    header {
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 50px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    header .logo {
+      font-size: 22px;
+      font-weight: bold;
+      color: #e63946;
+    }
+
+    nav a {
+      margin: 0 15px;
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .cart-btn {
+      position: relative;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: #e63946;
+      color: white;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    /* Hero Section */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: url('https://www.36sakuracafe.com/36_burgercombo.jpg') no-repeat center/cover;
+      color: white;
+      text-align: center;
+      height: 70vh;
+    }
+
+    .hero h1 {
+      font-size: 40px;
+      margin-bottom: 20px;
+    }
+
+    .hero button {
+      padding: 12px 25px;
+      margin: 10px;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-primary {
+      background: #e63946;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #333;
+    }
+
+    .hero button:hover {
+      transform: scale(1.05);
+    }
+
+    /* Items Section */
+    .items {
+      padding: 50px;
+      text-align: center;
+    }
+
+    .items h2 {
+      font-size: 28px;
+      margin-bottom: 30px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      transition: 0.3s;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+    }
+
+    .card img {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      margin-bottom: 15px;
+    }
+
+    .card button {
+      background: #e63946;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .card button:hover {
+      background: #d62828;
+    }
+
+    /* Cart Modal */
+    .cart-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .cart-modal.show {
+      display: flex;
+      opacity: 1;
+    }
+
+    .cart-content {
+      background: #fff8f5;
+      padding: 25px;
+      border-radius: 20px;
+      width: 450px;
+      max-height: 80%;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffe5e0;
+      padding: 12px 15px;
+      border-radius: 12px;
+      margin: 10px 0;
+      font-weight: 500;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s;
+    }
+
+    .cart-item:hover {
+      transform: scale(1.02);
+    }
+
+    .cart-item div button {
+      margin-left: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .cart-item div button:hover {
+      opacity: 0.8;
+    }
+
+    .remove-btn {
+      background: #ff4d4d;
+      color: white;
+    }
+
+    .increase-btn {
+      background: #28a745;
+      color: white;
+    }
+
+    .decrease-btn {
+      background: #ff9900;
+      color: white;
+    }
+
+    .close-btn {
+      background: #e63946;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      float: right;
+      font-weight: bold;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .buy-btn {
+      background: #ff4d00;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 15px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.3);
+      transition: 0.3s;
+    }
+
+    .buy-btn:hover {
+      background: #e63900;
+      transform: scale(1.03);
+    }
+
+    .cart-total {
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      margin-top: 15px;
+      color: #e63946;
+    }
+
+    /* Fly-to-cart animation */
+    .flying-img {
+      position: fixed;
+      width: 80px;
+      height: 80px;
+      z-index: 10000;
+      pointer-events: none;
+      border-radius: 50%;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s;
+    }
+     /* ====== FOOTER ====== */
+    footer {
+      background: #2b2b2b;
+      color: #fff;
+      padding: 50px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px;
+      text-align: left;
+    }
+
+    .footer-section h3 {
+      color: #ff4d4d;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .footer-section a {
+      display: block;
+      color: #ccc;
+      text-decoration: none;
+      margin: 6px 0;
+      transition: 0.3s;
+    }
+
+    .footer-section a:hover {
+      color: #fff;
+    }
+
+    .footer-social {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+    }
+
+    .footer-social a {
+      background: #ff4d4d;
+      color: #fff;
+      padding: 10px;
+      border-radius: 50%;
+      font-size: 16px;
+      text-align: center;
+      width: 35px;
+      height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.3s;
+    }
+
+    .footer-social a:hover {
+      background: #e63946;
+      transform: scale(1.1);
+    }
+
+    .footer-bottom {
+      background: #1c1c1c;
+      text-align: center;
+      padding: 15px;
+      color: #aaa;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .newsletter input {
+      padding: 10px;
+      width: 70%;
+      border: none;
+      border-radius: 8px 0 0 8px;
+      outline: none;
+    }
+
+    .newsletter button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 0 8px 8px 0;
+      background: #ff4d4d;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    .newsletter button:hover {
+      background: #e63946;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">🍔 BurgerHub</div>
+    <nav>
+      <a href="#">Home</a>
+      <a onclick="scrollToMenu()">Menu</a>
+      <a href="#">Offers</a>
+      <a href="#">Locations</a>
+    </nav>
+    <div class="cart-btn" id="cartIcon" onclick="openCart()">
+      🛒 <span class="cart-count" id="cartCount">0</span>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Your Favorite Burger, Fresh & Hot!</h1>
+    <button class="btn-primary">Order Now</button>
+    <button class="btn-secondary" onclick="scrollToMenu()">View Menu</button>
+  </section>
+
+  <!-- Items Section -->
+  <section class="items" id="menuSection">
+    <h2>Popular Items</h2>
+    <div class="grid">
+      <div class="card">
+        <img src="https://i.pinimg.com/736x/15/e1/e9/15e1e93e369536760ae195426b9e23af.jpg" alt="Cheese Burger">
+        <h3>Cheese Burger</h3>
+        <p>₹120</p>
+        <button onclick="addToCartWithAnimation(this)">Add to Cart</button>
+      </div>
+      <div class="card">
+        <img src="https://i.pinimg.com/736x/c2/da/d8/c2dad83273de39114c237b3f6e2470b7.jpg" alt="Veg Pizza">
+        <h3>Veg Pizza</h3>
+        <p>₹200</p>
+        <button onclick="addToCartWithAnimation(this)">Add to Cart</button>
+      </div>
+      <div class="card">
+        <img src="https://i.pinimg.com/1200x/8d/de/c1/8ddec1ae7c20e4ca2dd9899f47edb2b3.jpg" alt="Cold Drink">
+        <h3>Cold Drink</h3>
+        <p>₹60</p>
+        <button onclick="addToCartWithAnimation(this)">Add to Cart</button>
+      </div>
+      <div class="card">
+        <img src="https://i.pinimg.com/1200x/67/2f/1a/672f1a53e902126b8ee0db6dbc7940f5.jpg" alt="French Fries">
+        <h3>French Fries</h3>
+        <p>₹80</p>
+        <button onclick="addToCartWithAnimation(this)">Add to Cart</button>
+      </div>
+      <div class="card">
+        <img src="https://i.pinimg.com/736x/54/40/20/5440207cf2cb7b3d7c37378e5772aa03.jpg" alt="Veg Sandwich">
+        <h3>Veg Sandwich</h3>
+        <p>₹90</p>
+        <button onclick="addToCartWithAnimation(this)">Add to Cart</button>
+      </div>
+      <div class="card">
+        <img src="https://i.pinimg.com/736x/50/bd/b5/50bdb55a47a5ba6184e75beb35218b16.jpg" alt="Italian Pasta">
+        <h3>Italian Pasta</h3>
+        <p>₹150</p>
+        <button onclick="addToCartWithAnimation(this)">Add to Cart</button>
+      </div>
+      <div class="card">
+        <img src="https://i.pinimg.com/1200x/82/98/9e/82989eedb1bbb917c4251bc4c742a723.jpg" alt="Ice Cream">
+        <h3>Ice Cream</h3>
+        <p>₹50</p>
+        <button onclick="addToCartWithAnimation(this)">Add to Cart</button>
+      </div>
+      <div class="card">
+        <img src="https://i.pinimg.com/1200x/dc/e2/e0/dce2e0fcb36985c074198d56d9778bf8.jpg" alt="Hot Dog">
+        <h3>Hot Dog</h3>
+        <p>₹100</p>
+        <button onclick="addToCartWithAnimation(this)">Add to Cart</button>
+      </div>
+       <div class="card">
+        <img src="https://i.pinimg.com/736x/a1/ee/25/a1ee259b64bc8d134779376256b0dea4.jpg" alt="Double Cheese Burger">
+        <h3>Double patties Burger</h3>
+        <p>₹160</p>
+        <button onclick="addToCartWithAnimation(this)">Add to Cart</button>
+      </div>
+       <div class="card">
+        <img src="https://i.pinimg.com/736x/40/06/f2/4006f290b4f5e6b6b44aa9a0d6818239.jpg" alt="Rose Lassi">
+        <h3>Rose Lassi</h3>
+        <p>₹89</p>
+        <button onclick="addToCartWithAnimation(this)">Add to Cart</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cart Modal -->
+  <div class="cart-modal" id="cartModal">
+    <div class="cart-content">
+      <button class="close-btn" onclick="closeCart()">Close</button>
+      <h2 style="text-align:center;color:#e63946;">🛒 Your Cart</h2>
+      <div id="cartItems"></div>
+      <div class="cart-total">Total: ₹<span id="cartTotal">0</span></div>
+      <button class="buy-btn" id="buyNowBtn" onclick="buyNow()" style="display:none;">Buy Now</button>
+    </div>
+  </div>
+   <footer>
+    <div class="footer-section">
+      <h3>🍔 BurgerHub</h3>
+      <p>Serving happiness since 2025 with the juiciest burgers, delicious pizzas, and refreshing drinks. Taste that brings people together ❤️</p>
+    </div>
+
+    <div class="footer-section">
+      <h3>Quick Links</h3>
+      <a href="#">Home</a>
+      <a onclick="scrollToMenu()">Menu</a>
+      <a href="#">Offers</a>
+      <a href="#">Contact Us</a>
+    </div>
+
+    <div class="footer-section">
+      <h3>Contact</h3>
+      <p>📍 123 Burger Street, Food City</p>
+      <p>📞 +91 98765 43210</p>
+      <p>✉️ support@burgerhub.com</p>
+      <div class="footer-social">
+        <a href="#">📘</a>
+        <a href="#">📸</a>
+        <a href="#">🐦</a>
+        <a href="#">🎥</a>
+      </div>
+    </div>
+
+    <div class="footer-section newsletter">
+      <h3>Subscribe for Offers</h3>
+      <p>Get exclusive discounts & updates directly to your inbox!</p>
+      <input type="email" placeholder="Enter your email">
+      <button>Subscribe</button>
+    </div>
+  </footer>
+
+  <div class="footer-bottom">
+    © 2025 BurgerHub. All Rights Reserved. | Designed with ❤️ by Team BurgerHub
+  </div>
+
+  <script>
+    let cart = [];
+
+    function addToCart(item, price) {
+      let existingItem = cart.find(c => c.item === item);
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        cart.push({ item, price, quantity: 1 });
+      }
+      updateCart();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      updateCart();
+    }
+
+    function changeQuantity(index, delta) {
+      cart[index].quantity += delta;
+      if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+      }
+      updateCart();
+    }
+
+    function updateCart() {
+      let cartItemsDiv = document.getElementById("cartItems");
+      cartItemsDiv.innerHTML = "";
+      let total = 0;
+
+      cart.forEach((c, i) => {
+        total += c.price * c.quantity;
+        cartItemsDiv.innerHTML += `
+          <div class="cart-item">
+            <span>${c.item} - ₹${c.price} × ${c.quantity}</span>
+            <div>
+              <button class="decrease-btn" onclick="changeQuantity(${i}, -1)">-</button>
+              <button class="increase-btn" onclick="changeQuantity(${i}, 1)">+</button>
+              <button class="remove-btn" onclick="removeFromCart(${i})">❌</button>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById("cartTotal").innerText = total;
+      document.getElementById("cartCount").innerText = cart.reduce((acc, c) => acc + c.quantity, 0);
+      document.getElementById("buyNowBtn").style.display = cart.length > 0 ? "block" : "none";
+    }
+
+    function openCart() {
+      document.getElementById("cartModal").classList.add("show");
+    }
+
+    function closeCart() {
+      document.getElementById("cartModal").classList.remove("show");
+    }
+
+    function buyNow() {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+      let total = cart.reduce((acc, c) => acc + c.price * c.quantity, 0);
+      alert("✅ Thank you for your order!\nYour total bill: ₹" + total);
+      cart = [];
+      updateCart();
+      closeCart();
+    }
+
+    function scrollToMenu() {
+      document.getElementById("menuSection").scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function addToCartWithAnimation(button) {
+      const card = button.closest('.card');
+      const img = card.querySelector('img');
+      const imgClone = img.cloneNode(true);
+      const rect = img.getBoundingClientRect();
+      imgClone.style.position = 'fixed';
+      imgClone.style.left = rect.left + 'px';
+      imgClone.style.top = rect.top + 'px';
+      imgClone.style.width = rect.width + 'px';
+      imgClone.style.height = rect.height + 'px';
+      imgClone.classList.add('flying-img');
+      document.body.appendChild(imgClone);
+
+      const cartIcon = document.getElementById('cartIcon');
+      const cartRect = cartIcon.getBoundingClientRect();
+
+      setTimeout(() => {
+        imgClone.style.transform = `translate(${cartRect.left - rect.left}px, ${cartRect.top - rect.top}px) scale(0.2)`;
+        imgClone.style.opacity = 0;
+      }, 10);
+
+      setTimeout(() => {
+        document.body.removeChild(imgClone);
+        const itemName = card.querySelector('h3').innerText;
+        const itemPrice = parseInt(card.querySelector('p').innerText.replace('₹', ''));
+        addToCart(itemName, itemPrice);
+      }, 800);
+    }
+  </script>
+
+</body>
+</html>
